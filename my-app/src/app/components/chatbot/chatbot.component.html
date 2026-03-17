@@ -1,0 +1,82 @@
+<div class="chatbot-page" dir="rtl" lang="ar">
+  <div class="chatbot-container">
+    <!-- الشريط الجانبي -->
+    <aside class="chat-sidebar">
+      <h3>📚 مواضيع سريعة</h3>
+      <div class="topic-list">
+        @for (topic of quickTopics; track topic.query) {
+          <button class="topic-btn" (click)="askQuestion(topic.query)">
+            <span class="topic-icon">{{ topic.icon }}</span>
+            {{ topic.label }}
+          </button>
+        }
+      </div>
+      <div class="sidebar-note">
+        <p>⚠️ يقدّم هذا الروبوت معلومات قانونية عامة فقط، ولا يُعد بديلاً عن الاستشارة القانونية المهنية من مستشار قانوني مختص.</p>
+      </div>
+    </aside>
+
+    <!-- منطقة المحادثة -->
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-title">
+          <span class="bot-icon">⚖️</span>
+          <div>
+            <h2>المساعد القانوني</h2>
+            <span class="status-online">● متصل</span>
+          </div>
+        </div>
+        <button class="btn-clear" (click)="clearChat()">مسح المحادثة</button>
+      </div>
+
+      <div class="chat-messages" #messagesContainer>
+        @if (messages().length === 0) {
+          <div class="welcome-screen">
+            <div class="welcome-icon">⚖️</div>
+            <h3>المساعد القانوني الذكي</h3>
+            <p>اسألني عن القوانين والمواد القانونية، أو الإجراءات القانونية، أو حقوقك، أو صف حالتك للحصول على إرشاد.</p>
+            <div class="example-questions">
+              <button (click)="askQuestion('ما هي المادة 15؟')">ما هي المادة 15؟</button>
+              <button (click)="askQuestion('ما هي حقوقي؟')">ما هي حقوقي؟</button>
+              <button (click)="askQuestion('اشرح إجراءات المحكمة العسكرية')">إجراءات المحكمة</button>
+            </div>
+          </div>
+        }
+        @for (msg of messages(); track $index) {
+          <div class="message" [class]="'msg-' + msg.role">
+            <div class="msg-avatar">
+              {{ msg.role === 'user' ? '👤' : '⚖️' }}
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-content" [innerHTML]="formatMessage(msg.content)"></div>
+              <span class="msg-time">{{ formatTime(msg.timestamp) }}</span>
+            </div>
+          </div>
+        }
+        @if (isTyping()) {
+          <div class="message msg-bot">
+            <div class="msg-avatar">⚖️</div>
+            <div class="msg-bubble typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea
+            [(ngModel)]="userInput"
+            name="userInput"
+            placeholder="صِف حالتك أو اسأل عن القانون..."
+            (keydown.enter)="onEnter($event)"
+            rows="1"
+          ></textarea>
+          <button class="btn-send" (click)="sendMessage()" [disabled]="!userInput.trim()">
+            ➤
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

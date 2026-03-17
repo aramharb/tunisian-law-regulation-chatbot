@@ -1,0 +1,70 @@
+<div class="personnel-container">
+  <div class="page-header">
+    <h1>فريق العمل</h1>
+    <p>متابعة حالة تواجد وتوفر أعضاء الفريق</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="search-input-wrapper">
+      <span class="icon">🔍</span>
+      <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث بالاسم، المسمى، المعرف أو الدور...">
+    </div>
+
+    <div class="status-filters">
+      <button
+        class="filter-btn"
+        [class.active]="selectedStatus() === null"
+        (click)="setStatus(null)">
+        الكل
+      </button>
+      @for (opt of statusOptions; track opt.value) {
+        <button
+          class="filter-btn"
+          [class.active]="selectedStatus() === opt.value"
+          (click)="setStatus(opt.value)">
+          {{ opt.icon }} {{ opt.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="staff-grid">
+    @for(person of filteredStaff(); track person.id) {
+      <div class="person-card">
+        <div class="person-header">
+          <div class="avatar">
+            {{ person.name.charAt(0) }}
+          </div>
+          <div class="person-title">
+            <h3>{{ person.rank }} {{ person.name }}</h3>
+            <span class="person-id">{{ person.id }}</span>
+          </div>
+        </div>
+
+        <div class="person-body">
+          <div class="info-row">
+            <span class="label">الدور:</span>
+            <span class="value">{{ person.role }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">القسم:</span>
+            <span class="value">{{ person.department }}</span>
+          </div>
+        </div>
+
+        <div class="person-footer">
+          <span class="status-badge status-{{ person.status }}">
+            {{ getStatusLabel(person.status) }}
+          </span>
+        </div>
+      </div>
+    }
+
+    @if (filteredStaff().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <p>لا يوجد موظفون يطابقون معايير البحث</p>
+      </div>
+    }
+  </div>
+</div>

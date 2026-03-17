@@ -1,0 +1,71 @@
+<div class="laws-container">
+  <div class="laws-header">
+    <h1>مجلة المرافعات والعقوبات العسكرية</h1>
+    <p>تصفح وابحث في القوانين والفصول بكل سهولة</p>
+  </div>
+
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <span class="icon">🔍</span>
+      <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث في الفصول، النصوص القانونية، أو التفسيرات...">
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>الأبواب</h3>
+      <ul>
+        <li [class.active]="selectedBab() === null" (click)="setBab(null)">الكل</li>
+        @for(bab of babs(); track bab) {
+          <li [class.active]="selectedBab() === bab" (click)="setBab(bab)">
+            {{ bab }}
+          </li>
+        }
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div class="results-info">
+        <span>تم العثور على {{ filteredLaws().length }} فصل</span>
+      </div>
+
+      <div class="articles-list">
+        @for(article of filteredLaws(); track article['فصل'] + article['النص القانوني']) {
+          <div class="article-card">
+             <div class="article-header">
+                <h2>{{ article['فصل'] }}</h2>
+                <div class="article-badges">
+                   @if (article['باب']) { <span class="badge bab-badge">{{ article['باب'] }}</span> }
+                   @if (article['قسم']) { <span class="badge qism-badge">{{ article['قسم'] }}</span> }
+                </div>
+             </div>
+             <p class="legal-text">{{ article['النص القانوني'] }}</p>
+             
+             @if (article['تفسير_الباب'] || article['تفسير_القسم']) {
+               <div class="interpretations">
+                 @if (article['تفسير_الباب']) {
+                   <div class="note">
+                     <strong>تفسير الباب:</strong>
+                     <p>{{ article['تفسير_الباب'] }}</p>
+                   </div>
+                 }
+                 @if (article['تفسير_القسم']) {
+                   <div class="note">
+                     <strong>تفسير القسم:</strong>
+                     <p>{{ article['تفسير_القسم'] }}</p>
+                   </div>
+                 }
+               </div>
+             }
+          </div>
+        }
+        @if (filteredLaws().length === 0) {
+          <div class="empty-state">
+            <span class="icon">📄</span>
+            <p>لا توجد فصول مطابقة لبحثك</p>
+          </div>
+        }
+      </div>
+    </main>
+  </div>
+</div>
